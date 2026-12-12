@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   scorePanel: {
     position: 'absolute',
-    top: Spacing[4],
+    top: 115,
     left: Spacing[4],
     right: Spacing[4],
     flexDirection: 'row',

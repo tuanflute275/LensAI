@@ -19,7 +19,7 @@ import { Typography } from '../../src/theme/typography';
 import { Spacing, BorderRadius } from '../../src/theme/spacing';
 import { Card } from '../../src/components/common/Card';
 import { ScoreIndicator, ScoreBar } from '../../src/components/camera/ScoreIndicator';
-import { buildFullAnalysis } from '../../src/services/ai/recommendationEngine';
+import { analyzePhotoWithGemini } from '../../src/services/ai/geminiService';
 import type { AnalysisResult } from '../../src/types/ai';
 
 const { width } = Dimensions.get('window');
@@ -47,23 +47,14 @@ export default function AnalyzeScreen() {
 
   const runAnalysis = async (imgUri: string) => {
     setLoading(true);
-    // ⚠️ MOCK: Replace with real API call or on-device ML when model is ready
-    await new Promise((r) => setTimeout(r, 1200));
-    const result = buildFullAnalysis({
-      frameWidth: 1080,
-      frameHeight: 1920,
-      facePosition: { x: 0.3, y: 0.08, width: 0.4, height: 0.35, confidence: 0.9 },
-      subjectBounds: { x: 0.1, y: 0.05, width: 0.8, height: 0.75 },
-      horizonY: 0.65,
-      pixelStats: {
-        meanBrightness: 128,
-        stdBrightness: 55,
-        highlightRatio: 0.03,
-        shadowRatio: 0.04,
-      },
-    });
-    setAnalysis(result);
-    setLoading(false);
+    try {
+      const result = await analyzePhotoWithGemini(imgUri);
+      setAnalysis(result);
+    } catch (err: any) {
+      Alert.alert('Lỗi phân tích', err?.message ?? 'Không thể kết nối AI. Thử lại sau.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

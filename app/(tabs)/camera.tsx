@@ -17,8 +17,8 @@ import { Colors } from '../../src/theme/colors';
 import { Spacing, BorderRadius } from '../../src/theme/spacing';
 import { Typography } from '../../src/theme/typography';
 import { CameraOverlay } from '../../src/components/camera/CameraOverlay';
+import { HorizonLevel } from '../../src/components/camera/HorizonLevel';
 import { useCameraStore } from '../../src/stores/cameraStore';
-import { ANALYSIS_THROTTLE } from '../../src/constants/config';
 
 const { width, height } = Dimensions.get('window');
 
@@ -31,46 +31,12 @@ export default function CameraScreen() {
     facing,
     flashMode,
     showGrid,
-    showScores,
-    realtimeAnalysis,
-    isAnalyzing,
     toggleFacing,
     toggleGrid,
-    toggleScores,
     setFlashMode,
-    setRealtimeAnalysis,
-    setIsAnalyzing,
     setCapturedUri,
   } = useCameraStore();
 
-  const analysisTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Throttled frame analysis — MOCK until ML model integrated
-  const analyzeFrame = useCallback(() => {
-    if (isAnalyzing) return;
-    setIsAnalyzing(true);
-
-    // ⚠️ MOCK: Replace with real ML inference when model is integrated
-    setTimeout(() => {
-      setRealtimeAnalysis({
-        compositionScore: 72 + Math.round(Math.random() * 15),
-        lightingScore: 68 + Math.round(Math.random() * 20),
-        poseScore: 75 + Math.round(Math.random() * 15),
-        framingScore: 65 + Math.round(Math.random() * 20),
-        topInstruction: Math.random() > 0.5
-          ? { type: 'composition', message: 'Di chuyển chủ thể sang phải một chút', messageEn: 'Move subject slightly to the right', priority: 'medium' }
-          : null,
-        isOptimal: false,
-      });
-      setIsAnalyzing(false);
-    }, 150);
-  }, [isAnalyzing]);
-
-  // Start throttled analysis loop
-  useEffect(() => {
-    const interval = setInterval(analyzeFrame, ANALYSIS_THROTTLE.medium);
-    return () => clearInterval(interval);
-  }, [analyzeFrame]);
 
   const handleCapture = async () => {
     if (!cameraRef.current) return;
@@ -125,14 +91,17 @@ export default function CameraScreen() {
         flash={flashMode as FlashMode}
       />
 
-      {/* Overlay */}
+      {/* Grid overlay */}
       <CameraOverlay
-        analysis={realtimeAnalysis}
+        analysis={null}
         showGrid={showGrid}
-        showScores={showScores}
+        showScores={false}
         frameWidth={width}
         frameHeight={height}
       />
+
+      {/* Horizon level indicator */}
+      <HorizonLevel />
 
       {/* Top controls */}
       <View style={styles.topControls}>
@@ -145,9 +114,6 @@ export default function CameraScreen() {
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={toggleGrid}>
             <Ionicons name={showGrid ? 'grid' : 'grid-outline'} size={22} color={Colors.textPrimary} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconBtn} onPress={toggleScores}>
-            <Ionicons name="stats-chart" size={22} color={showScores ? Colors.primary : Colors.textMuted} />
           </TouchableOpacity>
         </View>
       </View>
