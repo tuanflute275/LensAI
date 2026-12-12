@@ -65,7 +65,11 @@
         {
           "photosPermission": "LensAI cần quyền truy cập thư viện ảnh để phân tích."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-splash-screen",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
